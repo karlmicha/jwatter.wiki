@@ -68,72 +68,74 @@ The control flow in the test fixture looks like this:
 
 ![control flow in a web test fixture](images/WebTestFixtureControlFlow.png)
 
-Instead of overriding <code>setUp()</code> and <code>tearDown()</code> again in <code>AboutTest</code>, we can change <code>LoggedInTestCase</code> as follows:<br>
-<pre><code>public class LoggedInTestCase extends WebFunctionalTestCase {<br>
-<br>
-    @Override<br>
-    protected void setUp() throws Exception {<br>
-<br>
-        super.setUp();<br>
-        try {<br>
-            signIn();<br>
-            try {<br>
-                this.setUpLoggedInTestCase();<br>
-            }<br>
-            catch (Exception e) {<br>
-                signOut();<br>
-                throw e;<br>
-            }<br>
-            catch (Error e) {<br>
-                signOut();<br>
-                throw e;<br>
-            }<br>
-        }<br>
-        catch (Exception e) {<br>
-            super.tearDown();<br>
-            throw e;<br>
-        }<br>
-        catch (Error e) {<br>
-            super.tearDown();<br>
-            throw e;<br>
-        }<br>
-    }<br>
-<br>
-    @Override<br>
-    protected void tearDown() throws Exception {<br>
-<br>
-        try {<br>
-            this.tearDownLoggedInTestCase();<br>
-        }<br>
-        finally {<br>
-            try {<br>
-                signOut();<br>
-            }<br>
-            finally {<br>
-                super.tearDown();<br>
-            }<br>
-        }<br>
-    }<br>
-<br>
-    protected void setUpLoggedInTestCase() throws Exception {<br>
-    }<br>
-<br>
-    protected void tearDownLoggedInTestCase() throws Exception {<br>
-    }<br>
-}<br>
-</code></pre>
-<code>AboutTest</code> then can simply override <code>setUpLoggedInTestCase()</code> and <code>tearDownLoggedInTestCase()</code>:<br>
-<pre><code>public class AboutTest extends LoggedInTestCase {<br>
-<br>
-    @Override<br>
-    protected final void setUpLoggedInTestCase() throws Exception {<br>
-        // open About window<br>
-    }<br>
-<br>
-    @Override<br>
-    protected final void tearDownLoggedInTestCase() throws Exception {<br>
-        // close About window<br>
-    }<br>
-}<br>
-</code></pre>
-The advantage of this design is that overriding <code>setUpLoggedInTestCase()</code> and <code>tearDownLoggedInTestCase()</code> is much simpler than overriding <code>setUp()</code> and <code>tearDown()</code>. This is especially useful if there are many tests like <code>AboutTest</code> for different pages. We put the exception handling logic in the common base class <code>LoggedInTestCase</code> instead of every subclass.
+Instead of overriding `setUp()` and `tearDown()` again in `AboutTest`, we can change `LoggedInTestCase` as follows:
+```java
+public class LoggedInTestCase extends WebFunctionalTestCase {
+
+    @Override
+    protected void setUp() throws Exception {
+
+        super.setUp();
+        try {
+            signIn();
+            try {
+                this.setUpLoggedInTestCase();
+            }
+            catch (Exception e) {
+                signOut();
+                throw e;
+            }
+            catch (Error e) {
+                signOut();
+                throw e;
+            }
+        }
+        catch (Exception e) {
+            super.tearDown();
+            throw e;
+        }
+        catch (Error e) {
+            super.tearDown();
+            throw e;
+        }
+    }
+
+    @Override
+    protected void tearDown() throws Exception {
+
+        try {
+            this.tearDownLoggedInTestCase();
+        }
+        finally {
+            try {
+                signOut();
+            }
+            finally {
+                super.tearDown();
+            }
+        }
+    }
+
+    protected void setUpLoggedInTestCase() throws Exception {
+    }
+
+    protected void tearDownLoggedInTestCase() throws Exception {
+    }
+}
+```
+`AboutTest` then can simply override `setUpLoggedInTestCase()` and `tearDownLoggedInTestCase()`:
+```java
+public class AboutTest extends LoggedInTestCase {
+
+    @Override
+    protected final void setUpLoggedInTestCase() throws Exception {
+        // open About window
+    }
+
+    @Override
+    protected final void tearDownLoggedInTestCase() throws Exception {
+        // close About window
+    }
+}
+```
+The advantage of this design is that overriding `setUpLoggedInTestCase()` and `tearDownLoggedInTestCase()` is much simpler than overriding `setUp()` and `tearDown()`. This is especially useful if there are many tests like `AboutTest` for different pages. We put the exception handling logic in the common base class `LoggedInTestCase` instead of every subclass.
