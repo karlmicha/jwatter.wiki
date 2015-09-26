@@ -1,0 +1,86 @@
+# System requirements #
+
+  * Java 5 or higher
+  * Firefox 2.0 or higher
+  * MSIE will be supported in the future
+
+# Building from source #
+
+To use the build scripts, [Apache Ant](http://ant.apache.org/) is needed. Check out the source from the [trunk](http://code.google.com/p/jwatter/source/checkout). The source tree is organized as follows:
+  * build: ant build directory
+  * lib: third party software
+  * scripts: Unix shell scripts and Windows batch scripts for various tools
+  * resources: toolkit resources (e.g. properties file)
+  * src/java: framework and toolkit sources
+  * tests/java: framework and toolkit tests
+  * tests/resources: resources for tests (properties files, local test pages)
+Get the following third party jar files and place them in subdirectories inside the lib directory:
+  * [JUnit](http://junit.org/)
+  * [Selenium 2 Java bindings](http://seleniumhq.org/)
+  * [Watij](http://watij.com/)
+If not using Eclipse, run
+```
+ant zip
+```
+This should build the web automation framework and the toolkit, run some unit tests and create a zip file with the jwatter jar and the scripts. The zip file is created in `build/zips`.
+
+To see if your setup is working, you can run some browser tests. Edit the file `tests/resources/tests.properties`, search for the string "file:///" and adjust the URL path to point to your `tests/resources` directory. Then type:
+```
+ant run-browser-tests
+```
+These tests start up a web browser and use the HTML files in `tests/resources`.
+
+If you use Eclipse, run `ant eclipse` to create the classpath and project files. Then create a new project from existing sources in Eclipse. You can run the framework tests as unit tests in Eclipse.
+
+# Using the web automation toolkit #
+
+You can run the web automation toolkit from the source tree. First, adjust the settings in `resources/toolkit.properties` to your needs. Close all Firefox windows (note: currently the toolkit uses Firefox only, but this will change in future versions). On Unix/Linux, run the command
+```
+./scripts/webtoolkit
+```
+On Windows systems, try
+```
+scripts\webtoolkit.bat
+```
+This is experimental and has not been tested properly and you have to adjust the paths in the batch script. Alternatively, you can use Cygwin.
+
+The toolkit starts a new Firefox browser and loads the URL that is configured in the `toolkit.properties` file. At the toolkit prompt, type **h** or **help** to see a list of the available commands. You can use Firefox to navigate to any page. To exit the toolkit, type **q** or **quit**. This will close Firefox.
+
+To use a different Firefox profile than your default profile, first create the profile by running `firefox -P`, then set the `org.jwatter.toolkit.Toolkit.browserProfileName` in the `toolkit.properties` file to the name of the profile. If you leave this property blank, the web toolkit will start Firefox with the default profile.
+
+# Using JWatter to write automated web tests #
+
+JWatter is designed to make writing automated tests for web applications really easy. To use JWatter for test automation of your web application, follow these steps:
+  1. Make sure your web server is running and serving your application.
+  1. Unzip the [jwatter zip file](http://code.google.com/p/jwatter/downloads/list) or [build jwatter from source](GettingStarted#Building_from_source.md).
+  1. Create an Eclipse Java project for your automated tests and add the jwatter jar file and the third party jar files to the build path.
+  1. Edit `resources/toolkit.properties`:
+    * Set `org.jwatter.toolkit.Toolkit.startupUrl` to the entry URL of your web application.
+    * Set `org.jwatter.toolkit.Toolkit.outputDir` to the Java source folder in your Eclipse project.
+    * Set `org.jwatter.toolkit.Toolkit.basePackageName` to the package name that you want to use for your test classes, for example `com.myapp.webtests`.
+    * Set `org.jwatter.toolkit.Toolkit.actorPropertiesFile` to the properties filename that you want to use for test properties.
+  1. Make sure you have no Firefox windows open.
+  1. Start the web automation toolkit. The toolkit brings up a new Firefox window with the start page of your web application.
+  1. If necessary, log in to your web application (unless you are writing tests for the login page).
+  1. Navigate to the page you want to automate.
+  1. Type the following command in the toolkit command prompt: **generate MyPage** (replace **MyPage** with an appropriate name for the page).
+  1. Refresh your Eclipse project. You should now see three new classes in your Java source folder: `com/myapp/webtests/pages/actor/MyPageActor.java`, `com/myapp/webtests/pages/MyPage.java`, and `com/myapp/webtests/tests/MyPageTest.java`.
+  1. Add methods to the `MyPage` class as required by your tests (see LevelsOfAbstraction).
+  1. Add test methods to the `MyPageTest` (see LevelsOfAbstraction).
+
+# Troubleshooting #
+
+Q: When I run a test, Firefox displays a warning about an invalid certificate.
+
+A: Your web application uses HTTPS, and the server certificate cannot be verified (maybe it is self signed) or it does not match the hostname. You can add a security exception:
+  1. Start Firefox (if you specified a browser profile in `toolkit.properties`, start firefox with that profile: `firefox -P profilename`).
+  1. Point it to the URL that causes the certificate exception.
+  1. Accept the certificate and add a permanent security exception.
+  1. Close Firefox.
+
+Q: I get `org.openqa.selenium.WebDriverException: Failed to connect to binary FirefoxBinary`.
+
+A: This happens mostly on Windows systems with slow filesystems and is caused when a new Firefox process is created immediately after another Firefox process has just terminated, and the new process is still seeing the old process. The solution is to wrap a batch script around the Firefox binary that sleeps for a couple of seconds after Firefox has terminated.
+  * When running tests with ant, uncomment a line in `build/include/macros.xml` (search for webdriver).
+  * When running tests in eclipse, add a JVM argument `-Dwebdriver.firefox.bin=scripts/webdriver_firefox_wrapper.bat` in the run configuration.
+  * For the web automation toolkit, uncomment a line in `scripts/webtoolkit.bat`.
