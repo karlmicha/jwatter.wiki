@@ -2,12 +2,11 @@ This page explains the code abstraction layers supported by the JWatter framewor
 
 In a JWatter web test automation project, Java code is organized in three layers that provide different levels of abstraction:
 
-<table cellpadding='2' border='1' cellspacing='0'>
-<tr><th width='50%' align='center'>Test cases</th><th width='50%' align='center'>Actions, assertions about application state</th></tr>
-<tr><td align='center'>Page classes</td><td align='center'>Web application logic</td></tr>
-<tr><td align='center'>Actor classes</td><td align='center'>Actions on web page elements</td></tr>
-<tr><td align='center'>JWatter API</td></tr>
-</table>
+| Test cases    | Actions, assertions about application state |
+| ------------- | ------------------------------------------- |
+| Page classes  | Web application logic                       |
+| Actor classes | Actions on web page elements                |
+| JWatter API   | JWatter API                                 |
 
 The three layers are described in the following sections, beginning with the lowest level of abstraction.
 
@@ -24,7 +23,7 @@ com.myapp.webtests.pages.actor.LogInActor.input9.id=username_input
 These properties are called _actor properties_ and are stored in a single properties file for all actor classes. Its filename and location is specified in the `toolkit.properties` file.
 
 For each JWatter API method that can act on a particular element, the JWatter toolkit creates a method that wraps the API method with the attribute that identifies the element. For example, for the username field, it creates the following method in the actor class:
-```
+```java
 public class LogInActor extends PageImpl {
 
     protected static final String input9Id = getRequiredProperty("input9.id", LogInActor.class);
@@ -37,21 +36,25 @@ public class LogInActor extends PageImpl {
 The name of an actor method is generated from the wrapped API method and the attribute that identifies the element it acts on. This makes it easy for a developer who wants to access an element in particular way to choose the appropriate actor method. The base package for generated classes is specified in the `toolkit.properties` file, and actor classes are generated in the subpackage `pages.actor`, e.g. `com/myapp/webtests/pages/actor/LogInActor.java`.
 
 Generating an actor class with the JWatter toolkit is easy:
+
   1. Run the toolkit. The toolkit starts up a web browser and loads the web application.
   1. Use the browser to navigate to the target page.
   1. Enter the command for generating an actor class in the toolkit. You must provide a name for the page, which will be used to create the actor class name.
 
 If an actor class for the given page already exists, you will be prompted whether to overwrite it. When an actor class is overwritten, all its properties will be overwritten as well. Actor classes are not meant to be edited manually. You should regenerate existing actor classes after any of the following happened:
+
   * A page in the web application has changed (through web application development, not normal usage).
   * The JWatter API has changed.
 
 # Page classes #
 
 Page classes model the web application logic. A page class provides methods that let a test interact with the web application, as opposed to interaction with elements on a web page. In other words, a page class allows a test to use the services offered by a web application, without having to worry about the details of the interaction with specific UI controls on a web page. The following example illustrates the distinction between these two levels of interaction:
+
   * Interacting with a web application is about _what_ you do: for instance, sign in to the application as a particular user.
   * Interacting with UI controls on a web page is _how_ you do it: fill in your email address and password in the respective fields and click the **Sign In** button.
 
 Page classes hide the details of UI interaction. This design makes test code easier to understand (by avoiding unnecessary details) and to maintain (by avoiding duplicate code). Note the difference between actor classes and page classes:
+
   * Actor classes implement the details of interaction with elements in a web page.
   * Page classes represent the services offered on a page and implement these services in terms of interaction with the elements in the page.
 
@@ -60,7 +63,7 @@ Page classes are located in the `pages` subpackage, e.g. `com/myapp/webtests/pag
 Page classes are not generated automatically (we currently don't have intelligent algorithms in place that are able to infer the web application's services from its pages). However, the web automation toolkit creates a page class stub when an actor class is generated.
 
 The page class name is the same as the actor class name but without the `Actor` suffix. A test developer can then populate this stub with methods for the services offered by the page (page classes are never overwritten by the toolkit). A page class extends its actor class:
-```
+```java
 public class LogIn extends LogInActor {
 
     public LogIn(WebAutomationFramework browserFramework) throws Exception {
@@ -83,7 +86,7 @@ Page classes should use actor methods whenever possible and should avoid using t
 How many and which methods a page class contains depends on the complexity of the page and what functionality you want to test. The definition of a _service_ offered by a page should be rather broad: It may include checking whether some specific text is displayed (e.g. a failed login message).
 
 Every page class has a method that allows a test to check whether the page is currently displayed in the browser:
-```
+```java
 public boolean onPage() throws Exception;
 ```
 This method is specified in the `org.jwatter.model.Page` interface and is inherited from the `org.jwatter.model.PageImpl` class which is the base class of all actor classes. The JWatter toolkit stores the URL path of a page as a Java property when it creates an actor class, so every page class knows the URL of the page it represents.
@@ -91,18 +94,21 @@ This method is specified in the `org.jwatter.model.Page` interface and is inheri
 # Test cases #
 
 JWatter focuses on functional testing of web applications. Functional tests verify behavior such as:
+
   * login with a valid email address and password succeeds
   * login with a wrong password fails
   * navigation within the web application works correctly
   * searches return the expected results
 
 In addition, we can also consider tests that check the appearance of pages, such as:
+
   * the page layout is correct
   * all images are displayed
 
 JWatter casts automated web tests as [JUnit](http://junit.org/) tests. Automated web tests can be considered unit tests in the sense that tests are run in isolation and each test is independent of other tests, although the _unit_ that is tested is typically larger than in conventional (code) unit tests, i.e. a specific part of the web application logic rather than a method in a class.
 
 A typical web test has the following structure:
+
   1. **Requirement:** Require that the environment in which the test is run has been set up properly. This includes the web application being in a well-defined pre-test state. For example: a browser window is open, we are logged in and the search page is displayed.
   1. **Action:** Perform one or more actions that interact with the web application and change its state in a controlled way. For example, submit a search query.
   1. **Assertion:** Make assertions about the state of the web application as a result of these actions and throw an `AssertionFailed` exception if the state is not the expected state. For example, assert that the number of search results is as expected.
@@ -114,7 +120,7 @@ The JWatter class `org.jwatter.test.WebFunctionalTestCase` serves as the base cl
 It reads a Java properties file that specifies which web browser should be used for the test, the start URL, and other properties required by tests. Tests that require more specific set up, such as logging in to the application and navigating to a different page, and logging out after the test, can extend `WebFunctionalTestCase` to accommodate for that. The name of the properties file must be specified as a Java system property, i.e. `-Dtests.properties=tests/resources/tests.properties`.
 
 Test cases contain member fields for all pages that are referenced by its tests (JWatter also contains base classes to model browser windows and frames that can be used in more complicated web applications to organize pages). When a test class is instantiated, these member fields are populated with page objects (instances of page classes):
-```
+```java
 public class LogInTest extends WebFunctionalTestCase {
 
     protected static final String userEmail    = getRequiredProperty("userEmail", LogInTest.class);

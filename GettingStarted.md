@@ -7,6 +7,7 @@
 # Building from source #
 
 To use the build scripts, [Apache Ant](http://ant.apache.org/) is needed. Check out the source from the [trunk](http://code.google.com/p/jwatter/source/checkout). The source tree is organized as follows:
+
   * build: ant build directory
   * lib: third party software
   * scripts: Unix shell scripts and Windows batch scripts for various tools
@@ -14,18 +15,21 @@ To use the build scripts, [Apache Ant](http://ant.apache.org/) is needed. Check 
   * src/java: framework and toolkit sources
   * tests/java: framework and toolkit tests
   * tests/resources: resources for tests (properties files, local test pages)
+
 Get the following third party jar files and place them in subdirectories inside the lib directory:
+
   * [JUnit](http://junit.org/)
   * [Selenium 2 Java bindings](http://seleniumhq.org/)
   * [Watij](http://watij.com/)
+
 If not using Eclipse, run
-```
+```bash
 ant zip
 ```
 This should build the web automation framework and the toolkit, run some unit tests and create a zip file with the jwatter jar and the scripts. The zip file is created in `build/zips`.
 
 To see if your setup is working, you can run some browser tests. Edit the file `tests/resources/tests.properties`, search for the string "file:///" and adjust the URL path to point to your `tests/resources` directory. Then type:
-```
+```bash
 ant run-browser-tests
 ```
 These tests start up a web browser and use the HTML files in `tests/resources`.
@@ -35,7 +39,7 @@ If you use Eclipse, run `ant eclipse` to create the classpath and project files.
 # Using the web automation toolkit #
 
 You can run the web automation toolkit from the source tree. First, adjust the settings in `resources/toolkit.properties` to your needs. Close all Firefox windows (note: currently the toolkit uses Firefox only, but this will change in future versions). On Unix/Linux, run the command
-```
+```bash
 ./scripts/webtoolkit
 ```
 On Windows systems, try
@@ -51,6 +55,7 @@ To use a different Firefox profile than your default profile, first create the p
 # Using JWatter to write automated web tests #
 
 JWatter is designed to make writing automated tests for web applications really easy. To use JWatter for test automation of your web application, follow these steps:
+
   1. Make sure your web server is running and serving your application.
   1. Unzip the [jwatter zip file](http://code.google.com/p/jwatter/downloads/list) or [build jwatter from source](GettingStarted#Building_from_source.md).
   1. Create an Eclipse Java project for your automated tests and add the jwatter jar file and the third party jar files to the build path.
@@ -73,6 +78,7 @@ JWatter is designed to make writing automated tests for web applications really 
 Q: When I run a test, Firefox displays a warning about an invalid certificate.
 
 A: Your web application uses HTTPS, and the server certificate cannot be verified (maybe it is self signed) or it does not match the hostname. You can add a security exception:
+
   1. Start Firefox (if you specified a browser profile in `toolkit.properties`, start firefox with that profile: `firefox -P profilename`).
   1. Point it to the URL that causes the certificate exception.
   1. Accept the certificate and add a permanent security exception.
@@ -81,6 +87,7 @@ A: Your web application uses HTTPS, and the server certificate cannot be verifie
 Q: I get `org.openqa.selenium.WebDriverException: Failed to connect to binary FirefoxBinary`.
 
 A: This happens mostly on Windows systems with slow filesystems and is caused when a new Firefox process is created immediately after another Firefox process has just terminated, and the new process is still seeing the old process. The solution is to wrap a batch script around the Firefox binary that sleeps for a couple of seconds after Firefox has terminated.
+
   * When running tests with ant, uncomment a line in `build/include/macros.xml` (search for webdriver).
   * When running tests in eclipse, add a JVM argument `-Dwebdriver.firefox.bin=scripts/webdriver_firefox_wrapper.bat` in the run configuration.
   * For the web automation toolkit, uncomment a line in `scripts/webtoolkit.bat`.
