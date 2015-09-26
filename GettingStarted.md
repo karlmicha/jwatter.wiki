@@ -6,7 +6,7 @@
 
 # Building from source #
 
-To use the build scripts, [Apache Ant](http://ant.apache.org/) is needed. Check out the source from the [trunk](http://code.google.com/p/jwatter/source/checkout). The source tree is organized as follows:
+To use the build scripts, [Apache Ant](http://ant.apache.org/) is needed. Check out the [source](https://github.com/karlmicha/jwatter). The source tree is organized as follows:
 
   * build: ant build directory
   * lib: third party software
@@ -57,7 +57,7 @@ To use a different Firefox profile than your default profile, first create the p
 JWatter is designed to make writing automated tests for web applications really easy. To use JWatter for test automation of your web application, follow these steps:
 
   1. Make sure your web server is running and serving your application.
-  1. Unzip the [jwatter zip file](http://code.google.com/p/jwatter/downloads/list) or [build jwatter from source](GettingStarted#Building_from_source.md).
+  1. [Build jwatter](GettingStarted.md#building-from-source).
   1. Create an Eclipse Java project for your automated tests and add the jwatter jar file and the third party jar files to the build path.
   1. Edit `resources/toolkit.properties`:
     * Set `org.jwatter.toolkit.Toolkit.startupUrl` to the entry URL of your web application.
