@@ -13,7 +13,7 @@ Most web applications are not that simple. As soon as Javascript comes into play
   * Server responses from AJAX calls can trigger Javascript to run asynchronously.
   * Pages that contain frames create new requests to load the frame contents.
 
-It is therefore the responsibility of the test code (or for this matter, the page object code) to make sure that all resources are loaded in the browser before they are accessed. The `Page`, `Window` and `Frame` interfaces in JWatter and the corresponding base classes contain methods that aim at making this as easy as possible (see [PagesWindowsFrames](PagesWindowsFrames.md)).
+It is therefore the responsibility of the test code (or for this matter, the page object code) to make sure that all resources are loaded in the browser before they are accessed. The `Page`, `Window` and `Frame` interfaces in JWatter and the corresponding base classes contain methods that aim at making this as easy as possible (see [PagesWindowsFrames](PagesWindowsFrames)).
 
 To open a new page, wrap the method that opens the page in a `Callable` instance and call the `open(Callable)` method on the `Page` instance that represents the new page:
 ```java
