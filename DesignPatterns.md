@@ -62,7 +62,7 @@ Similarly, clean up would involve:
 If an error occurs in 1., we still need to log out. If an error occurs in 2., we must still close the browser.
 The control flow in the test fixture looks like this:
 
-![control flow in a web test fixture](https://raw.githubusercontent.com/wiki/karlmicha/jwatter/images/WebTestFixtureControlFlow.png)
+![control flow in a web test fixture](images/WebTestFixtureControlFlow.png)
 
 Instead of overriding <code>setUp()</code> and <code>tearDown()</code> again in <code>AboutTest</code>, we can change <code>LoggedInTestCase</code> as follows:<br>
 <pre><code>public class LoggedInTestCase extends WebFunctionalTestCase {<br>
